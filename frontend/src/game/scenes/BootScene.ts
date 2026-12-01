@@ -10,8 +10,8 @@ export class BootScene extends Phaser.Scene {
 
   public preload() {
     this.load.spritesheet('fire_dragon_sheet', '/assets/dragons/fire_dragon_sheet.png', {
-      frameWidth: 192,
-      frameHeight: 192,
+      frameWidth: 160,
+      frameHeight: 160,
     });
 
     const loadedKeys = new Set<string>();

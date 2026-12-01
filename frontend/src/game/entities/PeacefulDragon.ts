@@ -3,7 +3,7 @@ import { IsoMath } from '../iso/IsoMath';
 import { IslandGrid } from '../iso/IslandGrid';
 import { EventBus, GAME_EVENTS, PeacefulDragonState } from '../EventBus';
 
-const BASE_SPRITE_SCALE = 0.56;
+const BASE_SPRITE_SCALE = 0.67;
 
 export class PeacefulDragon {
   public readonly name = 'Ember';
@@ -25,7 +25,6 @@ export class PeacefulDragon {
   private currentSpeed = 0;
 
   private elevation = 0;
-  private walkPhase = 0;
   private stateTimer = 7;
   private emberTimer = 0;
   private hungerTickTimer = 0;
@@ -88,10 +87,10 @@ export class PeacefulDragon {
   private ensureAnimations() {
     const anims = this.scene.anims;
     const defs: Array<{ key: string; start: number; end: number; frameRate: number }> = [
-      { key: 'fire_dragon_walk', start: 0, end: 5, frameRate: 7.5 },
-      { key: 'fire_dragon_fly', start: 6, end: 11, frameRate: 8.5 },
-      { key: 'fire_dragon_hungry', start: 12, end: 17, frameRate: 4.5 },
-      { key: 'fire_dragon_full', start: 18, end: 23, frameRate: 4.2 },
+      { key: 'fire_dragon_walk', start: 0, end: 19, frameRate: 20 },
+      { key: 'fire_dragon_fly', start: 20, end: 39, frameRate: 20 },
+      { key: 'fire_dragon_hungry', start: 40, end: 59, frameRate: 20 },
+      { key: 'fire_dragon_full', start: 60, end: 79, frameRate: 20 },
     ];
 
     for (const def of defs) {
@@ -292,39 +291,18 @@ export class PeacefulDragon {
       }
     }
 
-    // 60fps Secondary Motion: stride bounce, flight glide wave & tilt, cozy breathing
-    let bounceY = 0;
-    let scaleX = BASE_SPRITE_SCALE;
-    let scaleY = BASE_SPRITE_SCALE;
+    // 60fps Secondary Motion: gentle flight glide wave & tilt (step bounce/breathing baked into 20fps frames)
     let targetRot = 0;
-
-    if (this.state === 'WALK') {
-      this.walkPhase += dt * 7.5;
-      bounceY = Math.abs(Math.sin(this.walkPhase)) * 2.8;
-      const squash = Math.sin(this.walkPhase * 2) * 0.015;
-      scaleX = BASE_SPRITE_SCALE * (1 + squash);
-      scaleY = BASE_SPRITE_SCALE * (1 - squash);
-    } else if (this.state === 'FLY') {
+    if (this.state === 'FLY') {
       const hoverWave = Math.sin(time * 0.0042);
-      targetRot = (this.sprite.flipX ? -1 : 1) * hoverWave * 0.035;
-      const flapPulse = Math.cos(time * 0.0042) * 0.016;
-      scaleX = BASE_SPRITE_SCALE * (1 + flapPulse);
-      scaleY = BASE_SPRITE_SCALE * (1 - flapPulse * 0.8);
-    } else if (this.state === 'FULL') {
-      const breathe = Math.sin(time * 0.003);
-      scaleX = BASE_SPRITE_SCALE * (1 + breathe * 0.02);
-      scaleY = BASE_SPRITE_SCALE * (1 - breathe * 0.018);
-    } else if (this.state === 'HUNGRY') {
-      const sigh = Math.sin(time * 0.0024);
-      scaleX = BASE_SPRITE_SCALE * (1 - sigh * 0.014);
-      scaleY = BASE_SPRITE_SCALE * (1 + sigh * 0.016);
+      targetRot = (this.sprite.flipX ? -1 : 1) * hoverWave * 0.032;
     }
 
     const targetElev =
-      this.state === 'FLY' ? 26 + Math.sin(time * 0.0042) * 6.5 : bounceY;
+      this.state === 'FLY' ? 26 + Math.sin(time * 0.0042) * 5.5 : 0;
     this.elevation = Phaser.Math.Linear(this.elevation, targetElev, 0.12);
 
-    this.sprite.setScale(scaleX, scaleY);
+    this.sprite.setScale(BASE_SPRITE_SCALE);
     this.sprite.setRotation(Phaser.Math.Linear(this.sprite.rotation, targetRot, 0.1));
     this.moodBadge.y = -84 - this.elevation + Math.sin(time * 0.004) * 3;
 
