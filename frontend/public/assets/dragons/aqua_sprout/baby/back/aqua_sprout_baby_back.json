@@ -1,0 +1,22 @@
+﻿{
+  "frames": {
+    "idle_0": {"frame": {"x":2,"y":2,"w":212,"h":186}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":22,"y":42,"w":212,"h":186}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "idle_1": {"frame": {"x":216,"y":2,"w":217,"h":182}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":19,"y":46,"w":217,"h":182}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "idle_2": {"frame": {"x":435,"y":2,"w":220,"h":179}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":18,"y":49,"w":220,"h":179}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "walk_0": {"frame": {"x":657,"y":2,"w":211,"h":189}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":15,"y":34,"w":211,"h":189}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "walk_1": {"frame": {"x":2,"y":193,"w":218,"h":181}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":19,"y":47,"w":218,"h":181}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "walk_2": {"frame": {"x":222,"y":193,"w":207,"h":191}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":32,"y":33,"w":207,"h":191}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "fly_0": {"frame": {"x":431,"y":193,"w":207,"h":192}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":18,"y":30,"w":207,"h":192}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "fly_1": {"frame": {"x":640,"y":193,"w":218,"h":181}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":24,"y":51,"w":218,"h":181}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "happy_0": {"frame": {"x":2,"y":387,"w":220,"h":180}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":13,"y":48,"w":220,"h":180}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "happy_1": {"frame": {"x":224,"y":387,"w":201,"h":195}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":33,"y":24,"w":201,"h":195}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "eat_0": {"frame": {"x":427,"y":387,"w":211,"h":191}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":37,"y":42,"w":211,"h":191}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}}
+  },
+  "meta": {
+    "app": "DragonIslesCartoonPacker",
+    "image": "aqua_sprout_baby_back.png",
+    "format": "RGBA8888",
+    "size": {"w":1024,"h":1024},
+    "scale": "1"
+  }
+}

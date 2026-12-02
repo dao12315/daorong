@@ -1,0 +1,20 @@
+id: aqua_sprout
+display_name: Aqua Sprout
+element: water
+body_type: quadruped
+can_fly: true
+wings: functional
+stages: [baby]
+personality: dịu dàng, nhanh nhẹn, vui tươi
+signature_features:
+  - vây mào ngọc lam dọc đỉnh đầu (đường giữa)
+  - cặp sừng cong xanh băng nhạt đối xứng
+  - đầu đuôi hình giọt nước
+palette:
+  primary: "#3898E8"
+  secondary: "#6EC8F5"
+  accent: "#D9F4FF"
+  outline: "#193D6B"
+  eye: "#16243D"
+silhouette_notes: đầu to chibi (~80% thân), thân tròn, 4 chân ngắn tách rời, cánh xòe lớn
+export_method: frame_png_atlas_12_14fps

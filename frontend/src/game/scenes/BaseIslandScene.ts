@@ -9,8 +9,8 @@ import {
 } from '../../config/islands.config';
 import { IsoMath } from '../iso/IsoMath';
 import { IslandGrid } from '../iso/IslandGrid';
-import { EventBus, GAME_EVENTS, PeacefulDragonState, SwitchIslandPayload } from '../EventBus';
-import { PeacefulDragon } from '../entities/PeacefulDragon';
+import { DragonCommandPayload, EventBus, GAME_EVENTS, SwitchIslandPayload } from '../EventBus';
+import { CartoonDragon, DragonAnimName } from '../entities/CartoonDragon';
 import { useGameStore } from '../../store/useGameStore';
 
 interface AmbientParticle {
@@ -44,7 +44,7 @@ export class BaseIslandScene extends Phaser.Scene {
   private clouds: CloudSprite[] = [];
   private ambientParticles: AmbientParticle[] = [];
   private animatedSprites: Array<{ sprite: Phaser.GameObjects.Image; baseY: number; amp: number; speed: number }> = [];
-  private peacefulDragon: PeacefulDragon | null = null;
+  private dragons: CartoonDragon[] = [];
 
   private debugEnabled = false;
   private hoveredTile: { gridX: number; gridY: number } | null = null;
@@ -81,7 +81,7 @@ export class BaseIslandScene extends Phaser.Scene {
     this.clouds = [];
     this.ambientParticles = [];
     this.animatedSprites = [];
-    this.peacefulDragon = null;
+    this.dragons = [];
 
     // Create layers in strict depth order
     this.skyBackgroundLayer = this.add.container(0, 0).setDepth(-1000).setScrollFactor(0);
@@ -273,15 +273,17 @@ export class BaseIslandScene extends Phaser.Scene {
 
   private spawnPeacefulDragon() {
     if (this.islandConfig.id !== 'dragon_haven') return;
-    if (!this.textures.exists('fire_dragon_sheet')) return;
-
-    this.peacefulDragon = new PeacefulDragon(
-      this,
-      this.getDragonLayer(),
-      this.islandGrid,
-      8,
-      8
-    );
+    const layer = this.getDragonLayer();
+    if (this.textures.exists('ember_pup_baby_front')) {
+      this.dragons.push(
+        new CartoonDragon(this, layer, this.islandGrid, 'ember_pup', 'Ember Pup', 6, 8)
+      );
+    }
+    if (this.textures.exists('aqua_sprout_baby_front')) {
+      this.dragons.push(
+        new CartoonDragon(this, layer, this.islandGrid, 'aqua_sprout', 'Aqua Sprout', 10, 9)
+      );
+    }
   }
 
   private buildAmbientEffects() {
@@ -470,12 +472,16 @@ export class BaseIslandScene extends Phaser.Scene {
       this.cameras.main.centerOn(this.islandCenterX, this.islandCenterY + 12);
     };
 
-    const onDragonSetState = (nextState: PeacefulDragonState) => {
-      this.peacefulDragon?.setState(nextState);
+    const onDragonSetState = (payload: DragonCommandPayload) => {
+      const target = this.dragons.find((d) => d.id === payload?.id);
+      if (target) {
+        target.playAction(payload.action as DragonAnimName);
+      }
     };
 
-    const onDragonFeed = () => {
-      this.peacefulDragon?.feed();
+    const onDragonFeed = (id?: 'ember_pup' | 'aqua_sprout') => {
+      const target = id ? this.dragons.find((d) => d.id === id) : this.dragons[0];
+      target?.playAction('eat');
     };
 
     EventBus.on(GAME_EVENTS.SWITCH_ISLAND, onSwitchIsland);
@@ -492,8 +498,8 @@ export class BaseIslandScene extends Phaser.Scene {
       EventBus.off(GAME_EVENTS.DRAGON_SET_STATE, onDragonSetState);
       EventBus.off(GAME_EVENTS.DRAGON_FEED, onDragonFeed);
       this.scale.off('resize', onResize);
-      this.peacefulDragon?.destroy();
-      this.peacefulDragon = null;
+      for (const d of this.dragons) d.destroy();
+      this.dragons = [];
     });
   }
 
@@ -552,8 +558,10 @@ export class BaseIslandScene extends Phaser.Scene {
   public update(time: number, delta: number) {
     const dt = delta / 1000;
 
-    if (this.peacefulDragon) {
-      this.peacefulDragon.update(time, delta);
+    if (this.dragons.length > 0) {
+      for (const d of this.dragons) {
+        d.update(time, delta);
+      }
       this.entityAndDecorLayer.sort('depth');
     }
 
