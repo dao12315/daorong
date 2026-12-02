@@ -52,7 +52,7 @@ const initialIslandStates = ISLANDS_CONFIG.reduce(
       exp: island.id === 'dragon_haven' ? 120 : 0,
       expToNext: island.id === 'dragon_haven' ? 200 : 150,
       maxSlots: island.id === 'dragon_haven' ? 7 : 6,
-      occupiedDragons: island.id === 'dragon_haven' ? 1 : 0,
+      occupiedDragons: island.id === 'dragon_haven' ? 2 : 0,
     };
     return acc;
   },

@@ -9,10 +9,20 @@ export class BootScene extends Phaser.Scene {
   }
 
   public preload() {
-    this.load.spritesheet('fire_dragon_sheet', '/assets/dragons/fire_dragon_sheet.png', {
-      frameWidth: 160,
-      frameHeight: 160,
-    });
+    // Load smooth-cartoon 12-15fps atlases & separate shadow layer for both dragons
+    for (const id of ['ember_pup', 'aqua_sprout'] as const) {
+      this.load.image(`${id}_baby_shadow`, `/assets/dragons/${id}/baby/shadow.png`);
+      this.load.atlas(
+        `${id}_baby_front`,
+        `/assets/dragons/${id}/baby/front/${id}_baby_front.png`,
+        `/assets/dragons/${id}/baby/front/${id}_baby_front.json`
+      );
+      this.load.atlas(
+        `${id}_baby_back`,
+        `/assets/dragons/${id}/baby/back/${id}_baby_back.png`,
+        `/assets/dragons/${id}/baby/back/${id}_baby_back.json`
+      );
+    }
 
     const loadedKeys = new Set<string>();
     for (const island of ISLANDS_CONFIG) {

@@ -1,0 +1,25 @@
+﻿{
+  "frames": {
+    "idle_0": {"frame": {"x":2,"y":2,"w":212,"h":207}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":22,"y":21,"w":212,"h":207}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "idle_1": {"frame": {"x":216,"y":2,"w":217,"h":202}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":19,"y":26,"w":217,"h":202}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "idle_2": {"frame": {"x":435,"y":2,"w":220,"h":199}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":18,"y":29,"w":220,"h":199}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "walk_0": {"frame": {"x":657,"y":2,"w":214,"h":199}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":16,"y":23,"w":214,"h":199}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "walk_1": {"frame": {"x":2,"y":211,"w":216,"h":199}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":20,"y":29,"w":216,"h":199}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "walk_2": {"frame": {"x":220,"y":211,"w":212,"h":206}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":26,"y":19,"w":212,"h":206}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "walk_3": {"frame": {"x":434,"y":211,"w":216,"h":200}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":20,"y":28,"w":216,"h":200}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "fly_0": {"frame": {"x":652,"y":211,"w":181,"h":217}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":33,"y":9,"w":181,"h":217}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "fly_1": {"frame": {"x":2,"y":430,"w":217,"h":203}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":24,"y":28,"w":217,"h":203}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "fly_2": {"frame": {"x":221,"y":430,"w":186,"h":212}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":35,"y":16,"w":186,"h":212}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "happy_0": {"frame": {"x":409,"y":430,"w":220,"h":195}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":14,"y":32,"w":220,"h":195}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "happy_1": {"frame": {"x":631,"y":430,"w":202,"h":216}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":33,"y":4,"w":202,"h":216}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "eat_0": {"frame": {"x":2,"y":648,"w":215,"h":207}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":33,"y":28,"w":215,"h":207}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}},
+    "eat_1": {"frame": {"x":219,"y":648,"w":219,"h":206}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x":35,"y":33,"w":219,"h":206}, "sourceSize": {"w":256,"h":256}, "pivot": {"x":0.5,"y":0.89}}
+  },
+  "meta": {
+    "app": "DragonIslesCartoonPacker",
+    "image": "ember_pup_baby_front.png",
+    "format": "RGBA8888",
+    "size": {"w":1024,"h":1024},
+    "scale": "1"
+  }
+}

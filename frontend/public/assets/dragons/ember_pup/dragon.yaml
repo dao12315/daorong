@@ -1,0 +1,20 @@
+id: ember_pup
+display_name: Ember Pup
+element: fire
+body_type: quadruped
+can_fly: true
+wings: functional
+stages: [baby]
+personality: nghịch ngợm, tò mò, thân thiện
+signature_features:
+  - mào lửa nhỏ trên trán (đường giữa)
+  - cặp sừng kem cong đối xứng
+  - đầu đuôi hình ngọn lửa
+palette:
+  primary: "#E8553D"
+  secondary: "#F59E42"
+  accent: "#FFE3A3"
+  outline: "#7A2418"
+  eye: "#2B1B17"
+silhouette_notes: đầu to chibi (~80% thân), thân tròn, 4 chân ngắn tách rời, cánh xòe lớn
+export_method: frame_png_atlas_12_14fps

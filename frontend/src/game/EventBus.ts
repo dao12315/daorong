@@ -18,10 +18,17 @@ export const GAME_EVENTS = {
 
 export type PeacefulDragonState = 'WALK' | 'FLY' | 'HUNGRY' | 'FULL';
 
+export interface DragonCommandPayload {
+  id: 'ember_pup' | 'aqua_sprout';
+  action: string;
+}
+
 export interface DragonStatusPayload {
+  id: 'ember_pup' | 'aqua_sprout';
   name: string;
-  state: PeacefulDragonState;
-  hunger: number;
+  anim: string;
+  view: 'front' | 'back';
+  facing: 'SE' | 'SW' | 'NE' | 'NW';
 }
 
 export interface SwitchIslandPayload {
