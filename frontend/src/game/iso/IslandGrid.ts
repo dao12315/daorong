@@ -5,6 +5,7 @@ import {
   WALKABLE_MAX,
   WALKABLE_MIN,
 } from '../../config/islands.config';
+import type { IslandStudioConfig } from '../../runtime/types';
 
 export type TileZone = 'WALKABLE_GROUND' | 'PERIMETER_DECOR';
 
@@ -32,21 +33,32 @@ export class IslandGrid {
   private readonly tiles: IslandTile[][];
   private readonly walkableTiles: IslandTile[] = [];
   private readonly perimeterPOIs: PerimeterPOI[] = [];
+  private readonly blockedSet = new Set<string>();
 
-  constructor(config: IslandConfig) {
+  constructor(config: IslandConfig, studioOverride?: IslandStudioConfig) {
+    const minX = studioOverride?.walkableMinX ?? WALKABLE_MIN;
+    const maxX = studioOverride?.walkableMaxX ?? WALKABLE_MAX;
+    const minY = studioOverride?.walkableMinY ?? WALKABLE_MIN;
+    const maxY = studioOverride?.walkableMaxY ?? WALKABLE_MAX;
+
+    if (studioOverride?.blockedTiles) {
+      for (const b of studioOverride.blockedTiles) {
+        this.blockedSet.add(`${b.gridX},${b.gridY}`);
+      }
+    }
+
     this.tiles = Array.from({ length: GRID_SIZE }, (_, gridX) =>
       Array.from({ length: GRID_SIZE }, (__, gridY) => {
-        const isInner =
-          gridX >= WALKABLE_MIN &&
-          gridX <= WALKABLE_MAX &&
-          gridY >= WALKABLE_MIN &&
-          gridY <= WALKABLE_MAX;
+        const inWalkableBox =
+          gridX >= minX && gridX <= maxX && gridY >= minY && gridY <= maxY;
+        const isBlocked = this.blockedSet.has(`${gridX},${gridY}`);
+        const isInner = inWalkableBox && !isBlocked;
 
         const tile: IslandTile = {
           gridX,
           gridY,
           zone: isInner ? 'WALKABLE_GROUND' : 'PERIMETER_DECOR',
-          hasDecor: false,
+          hasDecor: isBlocked,
         };
         if (isInner) {
           this.walkableTiles.push(tile);
@@ -89,14 +101,32 @@ export class IslandGrid {
    * Extension hook for Phase 2: check if a grid tile is valid walkable ground.
    */
   public isWalkable(gridX: number, gridY: number): boolean {
+    if (this.blockedSet.has(`${gridX},${gridY}`)) return false;
     const tile = this.getTile(gridX, gridY);
     return tile?.zone === 'WALKABLE_GROUND';
+  }
+
+  public getNearestWalkableTile(gridX: number, gridY: number): { gridX: number; gridY: number } {
+    if (this.isWalkable(Math.round(gridX), Math.round(gridY))) {
+      return { gridX: Math.round(gridX), gridY: Math.round(gridY) };
+    }
+    let best = this.walkableTiles[0] ?? { gridX: 8, gridY: 8 };
+    let bestDist = Infinity;
+    for (const t of this.walkableTiles) {
+      const d = Math.hypot(t.gridX - gridX, t.gridY - gridY);
+      if (d < bestDist) {
+        bestDist = d;
+        best = t;
+      }
+    }
+    return { gridX: best.gridX, gridY: best.gridY };
   }
 
   /**
    * Extension hook for Phase 2: returns a random unobstructed flat tile inside the island center.
    */
   public getRandomWalkableTile(): { gridX: number; gridY: number } {
+    if (this.walkableTiles.length === 0) return { gridX: 8, gridY: 8 };
     const idx = Math.floor(Math.random() * this.walkableTiles.length);
     const picked = this.walkableTiles[idx];
     return { gridX: picked.gridX, gridY: picked.gridY };

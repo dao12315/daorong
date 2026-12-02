@@ -10,8 +10,10 @@ import {
 import { IsoMath } from '../iso/IsoMath';
 import { IslandGrid } from '../iso/IslandGrid';
 import { EventBus, GAME_EVENTS, PeacefulDragonState, SwitchIslandPayload } from '../EventBus';
-import { PeacefulDragon } from '../entities/PeacefulDragon';
+import { DragonRuntime } from '../../runtime/DragonRuntime';
 import { useGameStore } from '../../store/useGameStore';
+import { useStudioStore } from '../../studio/store/useStudioStore';
+import { loadStudioProject } from '../../studio/storage/studioDb';
 
 interface AmbientParticle {
   sprite: Phaser.GameObjects.Image;
@@ -44,7 +46,8 @@ export class BaseIslandScene extends Phaser.Scene {
   private clouds: CloudSprite[] = [];
   private ambientParticles: AmbientParticle[] = [];
   private animatedSprites: Array<{ sprite: Phaser.GameObjects.Image; baseY: number; amp: number; speed: number }> = [];
-  private peacefulDragon: PeacefulDragon | null = null;
+  private dragonRuntime: DragonRuntime | null = null;
+  private statusSyncTimer = 0;
 
   private debugEnabled = false;
   private hoveredTile: { gridX: number; gridY: number } | null = null;
@@ -69,7 +72,8 @@ export class BaseIslandScene extends Phaser.Scene {
   public init(data?: { islandId?: IslandId }) {
     const id = data?.islandId ?? useGameStore.getState().currentIslandId;
     this.islandConfig = ISLANDS_BY_ID[id] ?? ISLANDS_BY_ID.dragon_haven;
-    this.islandGrid = new IslandGrid(this.islandConfig);
+    const studioOverride = useStudioStore.getState().islandConfigs[this.islandConfig.id];
+    this.islandGrid = new IslandGrid(this.islandConfig, studioOverride);
     this.debugEnabled = useGameStore.getState().debugOverlay;
 
     const center = IsoMath.gridToWorld((GRID_SIZE - 1) / 2, (GRID_SIZE - 1) / 2);
@@ -81,7 +85,8 @@ export class BaseIslandScene extends Phaser.Scene {
     this.clouds = [];
     this.ambientParticles = [];
     this.animatedSprites = [];
-    this.peacefulDragon = null;
+    this.dragonRuntime = null;
+    this.statusSyncTimer = 0;
 
     // Create layers in strict depth order
     this.skyBackgroundLayer = this.add.container(0, 0).setDepth(-1000).setScrollFactor(0);
@@ -109,7 +114,7 @@ export class BaseIslandScene extends Phaser.Scene {
     this.buildCliffBase();
     this.buildGroundTiles();
     this.buildPerimeterDecor();
-    this.spawnPeacefulDragon();
+    void this.initDragonRuntimeAndSpawn();
     this.buildAmbientEffects();
     this.setupCamera();
     this.setupInput();
@@ -271,17 +276,71 @@ export class BaseIslandScene extends Phaser.Scene {
     this.entityAndDecorLayer.sort('depth');
   }
 
-  private spawnPeacefulDragon() {
-    if (this.islandConfig.id !== 'dragon_haven') return;
-    if (!this.textures.exists('fire_dragon_sheet')) return;
+  private async initDragonRuntimeAndSpawn() {
+    const runtime = new DragonRuntime(this, this.getDragonLayer(), this.islandGrid);
+    this.dragonRuntime = runtime;
 
-    this.peacefulDragon = new PeacefulDragon(
-      this,
-      this.getDragonLayer(),
-      this.islandGrid,
-      8,
-      8
-    );
+    const studioState = useStudioStore.getState();
+    const project = studioState.isLoaded
+      ? {
+          species: studioState.speciesList,
+          assets: studioState.assets,
+          islandConfigs: studioState.islandConfigs,
+        }
+      : await loadStudioProject();
+
+    if (!this.sys?.isActive()) return;
+
+    const islandCfg = project.islandConfigs[this.islandConfig.id];
+    if (islandCfg) {
+      this.islandGrid = new IslandGrid(this.islandConfig, islandCfg);
+      runtime.setGrid(this.islandGrid);
+      this.drawDebugOverlay();
+    }
+
+    await runtime.registerAndLoad(project.species, project.assets);
+    if (!this.sys?.isActive()) return;
+
+    const spawns = islandCfg?.spawns ?? [];
+    const allowFlying = islandCfg?.behaviorModifiers?.allowFlying ?? true;
+
+    for (const rule of spawns) {
+      for (let i = 0; i < rule.count; i++) {
+        const inst = runtime.spawn({
+          speciesId: rule.speciesId,
+          islandId: this.islandConfig.id,
+          position:
+            this.islandConfig.id === 'dragon_haven' && i === 0
+              ? { x: 8, y: 8 }
+              : undefined,
+          nickname:
+            this.islandConfig.id === 'dragon_haven' && i === 0 ? 'Ember' : undefined,
+        });
+        inst?.setAllowFlying(allowFlying);
+      }
+    }
+
+    this.emitPrimaryDragonStatus();
+  }
+
+  private emitPrimaryDragonStatus() {
+    const primary = this.dragonRuntime?.getInstances()[0];
+    if (!primary) return;
+    const snap = primary.getSnapshot();
+    const mappedState: PeacefulDragonState =
+      snap.stateName === 'FLYING' || snap.stateName === 'FLY'
+        ? 'FLY'
+        : snap.stateName === 'HUNGRY' || snap.stateName === 'EATING'
+          ? 'HUNGRY'
+          : snap.stateName === 'HAPPY' || snap.stateName === 'FULL'
+            ? 'FULL'
+            : 'WALK';
+
+    EventBus.emit(GAME_EVENTS.DRAGON_STATUS_UPDATE, {
+      name: snap.nickname,
+      state: mappedState,
+      hunger: Math.round(snap.stats.hunger),
+    });
   }
 
   private buildAmbientEffects() {
@@ -439,8 +498,9 @@ export class BaseIslandScene extends Phaser.Scene {
       }
     );
 
-    // Toggle debug overlay with 'D' key
+    // Toggle debug overlay with 'D' key (ignore when Dragon Animation Studio is open)
     this.input.keyboard?.on('keydown-D', () => {
+      if (useStudioStore.getState().isStudioOpen) return;
       this.debugEnabled = !this.debugEnabled;
       useGameStore.getState().setDebugOverlay(this.debugEnabled);
       this.drawDebugOverlay();
@@ -471,11 +531,36 @@ export class BaseIslandScene extends Phaser.Scene {
     };
 
     const onDragonSetState = (nextState: PeacefulDragonState) => {
-      this.peacefulDragon?.setState(nextState);
+      const primary = this.dragonRuntime?.getInstances()[0];
+      if (!primary) return;
+      const stateName =
+        nextState === 'WALK'
+          ? 'WALKING'
+          : nextState === 'FLY'
+            ? 'FLYING'
+            : nextState === 'HUNGRY'
+              ? 'HUNGRY'
+              : 'HAPPY';
+      primary.forceStateByName(stateName);
+      this.emitPrimaryDragonStatus();
     };
 
     const onDragonFeed = () => {
-      this.peacefulDragon?.feed();
+      const primary = this.dragonRuntime?.getInstances()[0];
+      primary?.interact('feed');
+      this.emitPrimaryDragonStatus();
+    };
+
+    const onStudioHotReload = () => {
+      if (!this.dragonRuntime || !this.sys?.isActive()) return;
+      const studioState = useStudioStore.getState();
+      const islandCfg = studioState.islandConfigs[this.islandConfig.id];
+      if (islandCfg) {
+        this.islandGrid = new IslandGrid(this.islandConfig, islandCfg);
+        this.dragonRuntime.setGrid(this.islandGrid);
+        this.drawDebugOverlay();
+      }
+      void this.dragonRuntime.registerAndLoad(studioState.speciesList, studioState.assets);
     };
 
     EventBus.on(GAME_EVENTS.SWITCH_ISLAND, onSwitchIsland);
@@ -483,6 +568,7 @@ export class BaseIslandScene extends Phaser.Scene {
     EventBus.on(GAME_EVENTS.CAMERA_RESET, onCameraReset);
     EventBus.on(GAME_EVENTS.DRAGON_SET_STATE, onDragonSetState);
     EventBus.on(GAME_EVENTS.DRAGON_FEED, onDragonFeed);
+    EventBus.on(GAME_EVENTS.STUDIO_HOT_RELOAD, onStudioHotReload);
     this.scale.on('resize', onResize);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -491,9 +577,10 @@ export class BaseIslandScene extends Phaser.Scene {
       EventBus.off(GAME_EVENTS.CAMERA_RESET, onCameraReset);
       EventBus.off(GAME_EVENTS.DRAGON_SET_STATE, onDragonSetState);
       EventBus.off(GAME_EVENTS.DRAGON_FEED, onDragonFeed);
+      EventBus.off(GAME_EVENTS.STUDIO_HOT_RELOAD, onStudioHotReload);
       this.scale.off('resize', onResize);
-      this.peacefulDragon?.destroy();
-      this.peacefulDragon = null;
+      this.dragonRuntime?.clear();
+      this.dragonRuntime = null;
     });
   }
 
@@ -552,9 +639,14 @@ export class BaseIslandScene extends Phaser.Scene {
   public update(time: number, delta: number) {
     const dt = delta / 1000;
 
-    if (this.peacefulDragon) {
-      this.peacefulDragon.update(time, delta);
+    if (this.dragonRuntime) {
+      this.dragonRuntime.update(time, delta);
       this.entityAndDecorLayer.sort('depth');
+      this.statusSyncTimer += delta;
+      if (this.statusSyncTimer >= 1000) {
+        this.statusSyncTimer = 0;
+        this.emitPrimaryDragonStatus();
+      }
     }
 
     // Drift background clouds

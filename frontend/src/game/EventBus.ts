@@ -13,6 +13,7 @@ export const GAME_EVENTS = {
   DRAGON_SET_STATE: 'dragon-set-state',
   DRAGON_FEED: 'dragon-feed',
   DRAGON_STATUS_UPDATE: 'dragon-status-update',
+  STUDIO_HOT_RELOAD: 'studio-hot-reload',
 } as const;
 
 export type PeacefulDragonState = 'WALK' | 'FLY' | 'HUNGRY' | 'FULL';

@@ -1,6 +1,7 @@
-import { Bug, Palette, ShieldCheck, X } from 'lucide-react';
+import { Bug, Film, Palette, ShieldCheck, X } from 'lucide-react';
 import { EventBus, GAME_EVENTS } from '../../game/EventBus';
 import { useGameStore } from '../../store/useGameStore';
+import { useStudioStore } from '../../studio/store/useStudioStore';
 
 export function SettingsModal() {
   const {
@@ -151,6 +152,29 @@ export function SettingsModal() {
               <span>Lv.200</span>
               <span>Lv.400</span>
             </div>
+          </div>
+
+          {/* Admin / Developer: Dragon Animation Studio */}
+          <div className="flex items-center justify-between rounded-xl border border-amber-500/35 bg-amber-950/25 p-3">
+            <div className="flex items-center gap-2.5">
+              <Film className="h-4 w-4 text-amber-300" />
+              <div>
+                <div className="font-pixel text-xs text-amber-200">Dragon Animation Studio</div>
+                <div className="text-[11px] text-slate-400">
+                  Công cụ Admin/Dev quản lý rồng &amp; animation
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSettingsOpen(false);
+                useStudioStore.getState().openStudio('dashboard');
+              }}
+              className="rounded-lg border border-amber-400/60 bg-amber-500 px-3 py-1.5 font-pixel text-xs font-bold text-slate-950 hover:bg-amber-400 cursor-pointer"
+            >
+              Mở Studio
+            </button>
           </div>
         </div>
       </div>

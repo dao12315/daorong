@@ -7,11 +7,20 @@ import { DragonCarePill } from './components/hud/DragonCarePill';
 import { WorldMapModal } from './components/modals/WorldMapModal';
 import { IslandDetailModal } from './components/modals/IslandDetailModal';
 import { SettingsModal } from './components/modals/SettingsModal';
+import { DragonStudioApp } from './studio/DragonStudioApp';
+import { useStudioStore } from './studio/store/useStudioStore';
 import { useGameStore } from './store/useGameStore';
 import { ISLANDS_BY_ID } from './config/islands.config';
 
 export function App() {
   const { toastMessage, clearToast, transitioningTo } = useGameStore();
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('studio') === '1' || window.location.hash === '#studio') {
+      useStudioStore.getState().openStudio();
+    }
+  }, []);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -45,6 +54,9 @@ export function App() {
       <WorldMapModal />
       <IslandDetailModal />
       <SettingsModal />
+
+      {/* Admin / Developer: Dragon Animation Studio */}
+      <DragonStudioApp />
 
       {/* Toast Notification */}
       {toastMessage && (
